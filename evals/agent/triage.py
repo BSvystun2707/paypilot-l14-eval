@@ -128,6 +128,7 @@ def _ask(system: str, prompt: str) -> tuple[str, str]:
             with _opener.open(req, timeout=60) as r:
                 data = json.loads(r.read().decode("utf-8"))
                 if mode == "anthropic":
+                    print(f"TRIAGE_DIAGNOSTIC stop_reason={data.get('stop_reason')} usage={data.get('usage')}")
                     text = "".join(b.get("text", "") for b in data.get("content", []))
                 else:
                     text = data["choices"][0]["message"].get("content") or ""
