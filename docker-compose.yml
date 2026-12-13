@@ -29,6 +29,6 @@ services:
     volumes:
       - .:/course/solutions/evals
       - ${STAND_DIR:-../paypilot-stand}/app:/course/app:ro
-      - ${L11_DIR:-../l11}:/course/l11:ro
+      - ${L11_DIR:-../dz10}:/course/l11:ro
     extra_hosts:
       - host.docker.internal:host-gateway
