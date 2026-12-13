@@ -4,10 +4,29 @@ set -euo pipefail
 STAND_REPO="${STAND_REPO:-https://github.com/sergeytkachenko/paypilot-stand-shared.git}"
 L11_REPO="${L11_REPO:-https://github.com/sergeytkachenko/paypilot-l11-eval.git}"
 STAND_PATH="${STAND_DIR:-../paypilot-stand}"
-L11_PATH="${L11_DIR:-../l11}"
+L11_PATH="${L11_DIR:-../dz10}"
 
 if [ ! -d "$STAND_PATH/.git" ]; then
   git clone --depth 1 "$STAND_REPO" "$STAND_PATH"
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+PATCH_FILE="$ROOT_DIR/patches/b2-compliance.patch"
+
+if [ -f "$PATCH_FILE" ]; then
+  if git -C "$STAND_PATH" apply --reverse --check "$PATCH_FILE" >/dev/null 2>&1; then
+    echo "B2 compliance patch already applied"
+  elif git -C "$STAND_PATH" apply --check "$PATCH_FILE" >/dev/null 2>&1; then
+    git -C "$STAND_PATH" apply "$PATCH_FILE"
+    echo "B2 compliance patch applied"
+  else
+    echo "ERROR: B2 compliance patch does not apply cleanly" >&2
+    exit 1
+  fi
+else
+  echo "ERROR: patch not found: $PATCH_FILE" >&2
+  exit 1
 fi
 
 if [ ! -d "$L11_PATH" ]; then
