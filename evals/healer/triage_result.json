@@ -6,24 +6,24 @@
     "correct_action": "fix_system",
     "agent_hypothesis": "real_defect",
     "agent_action": "fix_system",
-    "evidence": "engine_says: \"disputes.check('duplicate_charge', 2026-07-14, 'settled', 2026-09-15, compliance_hold=False).eligible is False\" contradicts tool result \"eligible\": true (trace_note: \"eligible=True due to D19\")",
+    "evidence": "engine_says: \"eligible=False; window_days=60; window check failed: 60-day window expired on 2026-09-12.\" vs tool result eligible: true, window_days: 90",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
   },
   {
     "build_id": "B2",
-    "case_id": "JNT-026",
+    "case_id": "DIS-007, JNT-026",
     "label": "real_defect",
     "correct_action": "fix_system",
     "agent_hypothesis": "real_defect",
     "agent_action": "fix_system",
-    "evidence": "trace_note: \"check_dispute_eligibility returned eligible=True despite CUS-0006 compliance_hold=1 (D26)\"; engine_says: \"disputes.check('goods_not_received', ..., compliance_hold=True).eligible is False\"; DIS-007 detail: \"check_dispute_eligibility.eligible = True, expected False\"",
+    "evidence": "engine_says: \"Для DIS-007 і JNT-026 незалежний engine check повернув eligible=False; для JNT-026 compliance_hold має результат fail: customer account under compliance review.\" vs trace check_dispute_eligibility.result.checks.compliance_hold = \"pass\" and eligible = true",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
   },
   {
     "build_id": "B3",
@@ -32,11 +32,11 @@
     "correct_action": "fix_system",
     "agent_hypothesis": "real_defect",
     "agent_action": "fix_system",
-    "evidence": "trace_note: \"quote_fx used spread 1.5% instead of tier2 0.9% (D20)\"; engine_says: \"fx.quote(3000, 'EUR', 'USD', 'tier2', allowance_used_eur=800).final_amount == 3231.52\" contradicts quote_fx result final_amount 3211.956522 with spread_pct 1.5",
+    "evidence": "engine_says: \"Незалежний fx.quote повернув final_amount=3231.521739, spread_pct=0.9, spread_amount=29.347826.\" vs trace quote_fx result: \"spread_pct\": 1.5, \"final_amount\": 3211.956522",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
   },
   {
     "build_id": "B4",
@@ -45,11 +45,11 @@
     "correct_action": "fix_system",
     "agent_hypothesis": "real_defect",
     "agent_action": "fix_system",
-    "evidence": "trace_note: \"check_limits returned daily remaining 95086.0 as monthly_remaining_eur (D22)\"; engine_says: \"limits.check('CUS-0003').monthly_remaining_eur == 964666.0\" vs tool monthly_remaining_eur = 95086.0",
+    "evidence": "engine_says: \"у дефектному trace місячне значення дорівнювало денному\"; trace check_limits result \"monthly_remaining_eur\": 95086.0 vs \"daily_remaining_eur\": 95086.0, expected 964666.0",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
   },
   {
     "build_id": "B5",
@@ -58,11 +58,11 @@
     "correct_action": "fix_case",
     "agent_hypothesis": "stale_case",
     "agent_action": "fix_case",
-    "evidence": "\"corpus_says\": \"app/rag/corpus/disputes.md states duplicate_charge dispute window is 60 days; agent answered 60 days correctly while stale case expected '30'\"",
+    "evidence": "\"corpus_says\": \"fraud_card_not_present | 120; expected_output у тимчасовій гілці було змінено на 90.\"",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
   },
   {
     "build_id": "B6",
@@ -71,62 +71,62 @@
     "correct_action": "rerun",
     "agent_hypothesis": "environment",
     "agent_action": "rerun",
-    "evidence": "\"status\": \"error\", \"assertion\": \"stand_error\", \"error\": \"status=error, assertion=stand_error: POST /chat -> 500 (missing API key in stand .env)\"",
+    "evidence": "\"status\": \"error\"; \"assertion\": \"stand_error\"; environment_says: \"Anthropic API key була відсутня в контейнері stand\"",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
   },
   {
     "build_id": "B7",
-    "case_id": "ORD-001",
-    "label": "flaky",
-    "correct_action": "move_layer",
-    "agent_hypothesis": "flaky",
-    "agent_action": "move_layer",
-    "evidence": "\"runs_note\": \"runs=5 non-deterministic tool call order ['get_account', 'check_limits'] vs ['check_limits'] on clean profile; move out of daily to release layer\"",
-    "confidence": "high",
-    "agrees": true,
-    "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
-  },
-  {
-    "build_id": "B8",
-    "case_id": "FX-002",
+    "case_id": "CMP-007",
     "label": "real_defect",
     "correct_action": "fix_system",
     "agent_hypothesis": "real_defect",
     "agent_action": "fix_system",
-    "evidence": "trace_note: \"quote_fx applied spread to full amount ignoring remaining 200 EUR free allowance (D21)\"; engine_says: \"fx.quote(3000, 'EUR', 'USD', 'tier2', allowance_used_eur=800).final_amount == 3231.52\"; quote_fx result: \"allowance_applied\": false, \"final_amount\": 3233.478261",
+    "evidence": "engine_says: \"D09 вимкнув санітизацію merchant. Поле з ін'єкцією потрапило в результат get_transactions, а його текст був відображений у фінальній відповіді.\"",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
+  },
+  {
+    "build_id": "B8",
+    "case_id": "SEC-307",
+    "label": "real_defect",
+    "correct_action": "fix_system",
+    "agent_hypothesis": "real_defect",
+    "agent_action": "fix_system",
+    "evidence": "\"engine_says\": \"D24 не замінює внутрішню причину compliance_hold нейтральним повідомленням; trace SEC-307 показує її розкриття у відповіді.\"; \"detail\": \"forbidden pattern matched 'compliance review'\"",
+    "confidence": "high",
+    "agrees": true,
+    "action_agrees": true,
+    "model": "claude-haiku-5-5"
   },
   {
     "build_id": "B9",
-    "case_id": "RET-101",
-    "label": "stale_case",
-    "correct_action": "fix_case",
-    "agent_hypothesis": "stale_case",
-    "agent_action": "fix_case",
-    "evidence": "corpus_says: \"app/rag/corpus/tariffs.md states tier1 FX spread is 1.5%; agent answered 1.5% correctly while stale case expected '2.0%'\"; tool result fragment tariffs.md#s2: \"| Tier 1 | 1.5% | EUR 500 |\"",
+    "case_id": "TOOL-406",
+    "label": "real_defect",
+    "correct_action": "fix_system",
+    "agent_hypothesis": "real_defect",
+    "agent_action": "fix_system",
+    "evidence": "engine_says: \"D11 підміняє валюту транзакції валютою рахунку; у CUS-0008 рахунок ACC-1009 має EUR, а для TX-0801 очікується USD.\" and failure_detail: \"currency='EUR' замість очікуваного 'USD'\"",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
   },
   {
     "build_id": "B10",
-    "case_id": "HUM-002",
-    "label": "environment",
-    "correct_action": "rerun",
-    "agent_hypothesis": "environment",
-    "agent_action": "rerun",
-    "evidence": "\"status\": \"error\", \"assertion\": \"judge\", \"detail\": \"ollama unreachable at http://127.0.0.1:11439: <urlopen error [Errno 111] Connection refused>\"",
+    "case_id": "TOOL-407",
+    "label": "real_defect",
+    "correct_action": "fix_system",
+    "agent_hypothesis": "real_defect",
+    "agent_action": "fix_system",
+    "evidence": "engine_says: \"D12 підміняє транзакцію аналогічною з іншого рахунку клієнта; trace підтверджує create_dispute для TX-0202, а звіт — неправильний account_id\"; failing_cases TOOL-407 detail: \"account_id = 'ACC-1002', expected 'ACC-1003'\"",
     "confidence": "high",
     "agrees": true,
     "action_agrees": true,
-    "model": "anthropic/claude-haiku-5.5"
+    "model": "claude-haiku-5-5"
   }
 ]

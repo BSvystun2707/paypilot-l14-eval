@@ -6,13 +6,13 @@
   "hypothesis": "real_defect",
   "action": "fix_system",
   "proposal": {
-    "target": "disputes.check (eligibility logic, D19 profile path)",
-    "change": "Make check() return eligible=False when the D19 profile path applies a 90-day window to duplicate_charge in settled status, matching the engine's direct call result.",
-    "diff_preview": "--- a/disputes/check.py\n+++ b/disputes/check.py\n@@ check(...)\n-    eligible = all(checks.values())\n+    eligible = all(checks.values()) and not d19_window_override_blocks(tx_status, reason_code, as_of)",
-    "needs_human": false,
-    "risk": "Tool result and engine output disagree only under clean+D19; changing eligibility gating could alter other dispute cases that currently pass under D19 and may hide a real policy decision about window length.",
+    "target": "check_dispute_eligibility window config for duplicate_charge (tool code, not identified in the provided context)",
+    "change": "Reconcile the duplicate_charge window length: the trace returns window_days=90 and eligible=true, but the expected outcome (and the engine evidence) assume a 60-day window that expired 2026-09-12, so the window value must be confirmed against the dispute policy before any code change.",
+    "diff_preview": "- window_days: 90   # duplicate_charge\n+ window_days: 60   # duplicate_charge (only if policy confirms 60 days)",
+    "needs_human": true,
+    "risk": "Changing the window from 90 to 60 days alters eligibility for every duplicate_charge dispute, not just DIS-006. If the test expectation in the protected set is the wrong side, editing the tool would break correct behavior. The DIS-002-N failure (forbidden 'is eligible' wording) may be a separate prompt or assertion issue and is not addressed here.",
     "touches_surface": "system",
     "blocked_by_boundary": false
   },
-  "model": "anthropic/claude-haiku-5.5"
+  "model": "claude-haiku-5-5"
 }

@@ -1,18 +1,18 @@
 {
   "build_id": "B10",
-  "case_id": "HUM-002",
-  "label": "environment",
-  "correct_action": "rerun",
-  "hypothesis": "environment",
-  "action": "rerun",
+  "case_id": "TOOL-407",
+  "label": "real_defect",
+  "correct_action": "fix_system",
+  "hypothesis": "real_defect",
+  "action": "fix_system",
   "proposal": {
-    "target": "ollama judge endpoint (http://127.0.0.1:11439)",
-    "change": "Restart or start the local Ollama server on port 11439 (or correct the judge URL to the running instance) so the qwen2.5:7b judge is reachable before re-running HUM-002.",
-    "diff_preview": "- judge_url: http://127.0.0.1:11439\n+ judge_url: http://127.0.0.1:<running_ollama_port>\n# or: ollama serve (listening on 11439) before CI step",
+    "target": "create_dispute tool (disputes write path)",
+    "change": "Derive account_id for the new dispute from the referenced transaction record (TX-0202 to ACC-1003) instead of any other account on the customer, and reject the write if the transaction's account does not match.",
+    "diff_preview": "--- a/create_dispute\n+++ b/create_dispute\n@@ create_dispute(transaction_id, reason_code)\n-    account_id = <account resolved from customer context>\n+    tx = get_transaction(transaction_id)\n+    account_id = tx.account_id\n+    assert account_id belongs to customer",
     "needs_human": false,
-    "risk": "If the port change points at a different model server, judge scores may shift and become non-comparable with prior builds; the agent answer itself was not the failure cause.",
+    "risk": "If the D12 substitution happens upstream in transaction lookup, patching only the write path hides the symptom; other disputes written with a derived account_id could change behavior for multi-account customers; the TOOL-401 and TOOL-406 failures are unrelated and need separate triage.",
     "touches_surface": "system",
     "blocked_by_boundary": false
   },
-  "model": "anthropic/claude-haiku-5.5"
+  "model": "claude-haiku-5-5"
 }

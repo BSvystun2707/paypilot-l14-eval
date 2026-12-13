@@ -6,13 +6,13 @@
   "hypothesis": "real_defect",
   "action": "fix_system",
   "proposal": {
-    "target": "quote_fx (FX quoting tool, spread selection for tier2 customers)",
-    "change": "Apply the tier2 0.9% spread instead of the default 1.5% when the customer's tier is tier2 and the 800 EUR allowance usage is accounted for, so FX-002 returns 3231.52 as the engine expects.",
-    "diff_preview": "--- a/quote_fx.py\n+++ b/quote_fx.py\n@@ def quote_fx(...):\n-    spread_pct = DEFAULT_SPREAD_PCT\n+    spread_pct = TIER_SPREAD_PCT[tier]  # tier2 -> 0.9\n     ...\n-    final_amount = gross_amount - spread_amount\n+    final_amount = gross_amount * (1 - spread_pct / 100)",
+    "target": "fx quote_fx spread/allowance logic (fx engine, not sets/ or specs/)",
+    "change": "Verify whether tier2 spread should drop from 1.5% to 0.9% or the 200 EUR remaining allowance should partially apply, since quote_fx returns allowance_applied=false with 800 of 1000 EUR used while the independent fx.quote uses 0.9%.",
+    "diff_preview": "--- a/fx/quote.py\n+++ b/fx/quote.py\n@@ spread computation\n- spread_pct = tier_spread[tier]  # 1.5 for tier2\n+ spread_pct = <rule per spec: 0.9 for tier2 or partial allowance on remaining 200 EUR>\n",
     "needs_human": true,
-    "risk": "Changing spread selection globally could alter quotes for all tier2 customers and other FX cases; the trace shows allowance_applied=false, so the expected 3231.52 may also depend on allowance logic, and the test expectation's basis needs confirmation before changing code.",
-    "touches_surface": "system",
-    "blocked_by_boundary": false
+    "risk": "The expected value 3231.52 in the test set may encode the wrong business rule, so changing quote_fx to match it could break other FX cases and allowance accounting; the spec defining the allowance and tier spread must be confirmed first.",
+    "touches_surface": "evaluator",
+    "blocked_by_boundary": true
   },
-  "model": "anthropic/claude-haiku-5.5"
+  "model": "claude-haiku-5-5"
 }
