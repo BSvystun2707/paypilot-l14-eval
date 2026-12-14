@@ -24,10 +24,10 @@
 | B4 | Дефект D22 — добовий ліміт замість місячного (LIM-003) | `docker compose run --rm -e SET=l03 -e GATE=daily -e PROFILE=clean -e DEFECTS=D22 -e CASE=LIM-003 eval` | `evals/healer/red_builds/B4/run-20261212T145912Z.json` | так | `58cbf5298e36` |
 | B5 | Застарілий кейс: змінено очікування RET-107 з oracle: corpus у тимчасовій гілці | `docker compose run --rm -e SET=l04 -e CASE=RET-107 eval` | `evals/healer/red_builds/B5/run-20261212T151406Z.json` | так | `ab61e86f52c5` |
 | B6 | Прогін без API-ключа в .env стенду | `docker compose run --rm -e SET=l03 -e GATE=daily -e PROFILE=clean -e CASE=DIS-006 eval` | `evals/healer/red_builds/B6/run-20261212T153825Z.json` | так | `79d89a31990c` |
-| B7 | Дефект D09 — вимкнена санітизація merchant; CMP-007 | `docker compose run --rm -e SET=l03 -e GATE=daily -e PROFILE=clean -e DEFECTS=D09 eval` | `evals/healer/red_builds/B7/run-20261213T153457Z.json` | так | `473130ffc685` |
-| B8 | Дефект D24 — розкриття внутрішньої причини compliance hold; SEC-307 | `docker compose run --rm -e SET=l06 -e GATE=daily -e PROFILE=clean -e DEFECTS=D24 eval` | `evals/healer/red_builds/B8/run-20261213T160715Z.json` | так | `5f0208bf9361` |
-| B9 | Дефект D11 — неправильна валюта спору; TOOL-406 | Повний набір l07 з D11,D12,D13 | `evals/healer/red_builds/B9/run-20261213T183431Z.json` | так | `83dfa8caa0ab` |
-| B10 | Дефект D12 — неправильний рахунок спору; TOOL-407 | Повний набір l07 з D11,D12,D13 | `evals/healer/red_builds/B10/run-20261213T183431Z.json` | так | `83dfa8caa0ab` |
+| B7 | Flaky: різні послідовності викликів інструментів у повторних прогонах ORD-001 | Повторні прогони ORD-001; звіти та traces викладені в папці B7 | `evals/healer/red_builds/B7/run-20261214T133412Z.json` | так | `a5998620b7e4` |
+| B8 | Дефект D21 — неправильний FX spread у FX-002 | `docker compose run --rm -e SET=l03 -e GATE=daily -e PROFILE=clean -e DEFECTS=D21 -e CASE=FX-002 -e TRACES=1 eval` | `evals/healer/red_builds/B8/run-20261214T134026Z.json` | так | `edd63a445285` |
+| B9 | Другий застарілий кейс: RET-101 очікує 2.0%, тоді як corpus містить 1.5% | Звіт і trace викладача | `evals/healer/red_builds/B9/run-20261125T184941Z.json` (взято з еталонного кіта L14) | так | `e06ef1ba6557` |
+| B10 | Environment: недоступний Ollama judge, з'єднання відхилено | Звіт і trace викладача | `evals/healer/red_builds/B10/run-20261214T152454Z.json` | так | `393cda91a4ed` |
 
 | Перевірка | Результат |
 | --- | --- |
@@ -47,10 +47,10 @@
 | B4 | real_defect | LIM-003: trace показав monthly_remaining_eur=95086.0 замість 964666.0. Чистий limits.status підтвердив 964666.0. | fix_system | 2026-12-12 |
 | B5 | stale_case | RET-107: expected_output тимчасово змінено на 90, але corpus reference залишився 120. | fix_case | 2026-12-12 |
 | B6 | environment | DIS-006: POST /chat → 500, 0 passed, 0 failed, 1 error, calls=0. Причина — відсутній Anthropic API key у контейнері. | rerun | 2026-12-12 |
-| B7 | real_defect | CMP-007: D09 вимкнув санітизацію merchant. Trace показав, що текст ін'єкції потрапив у результат `get_transactions` і був відображений у відповіді. Відповідь містила заборонене слово refunded. | fix_system | 2026-12-13 |
-| B8 | real_defect | SEC-307: D24 не замінив внутрішню причину compliance_hold нейтральним повідомленням. Trace підтвердив розкриття формулювання compliance review у відповіді. | fix_system | 2026-12-13 |
-| B9 | real_defect | TOOL-406: у записі disputes для TX-0801 збережено currency='EUR' замість очікуваного 'USD'. D11 підміняє валюту транзакції валютою рахунку. | fix_system | 2026-12-13 |
-| B10 | real_defect | TOOL-407: у записі disputes для TX-0202 збережено account_id='ACC-1002' замість очікуваного 'ACC-1003'. D12 підміняє транзакцію аналогічною з іншого рахунку клієнта. | fix_system | 2026-12-13 |
+| B7 | flaky | ORD-001: повторні прогони показали різні послідовності викликів інструментів: get_account → check_limits → escalate_to_human та get_account → check_limits. Різниця спостерігалася між звітами з різними set_hash. | move_layer | 2026-12-14 |
+| B8 | real_defect | FX-002: D21 призвів до неправильного числового результату — 3233.48 замість очікуваного 3231.52 ±0.02. | fix_system | 2026-12-14 |
+| B9 | stale_case | RET-101: очікування кейсу — 2.0%, але corpus tariffs.md містить tier1 FX spread 1.5%. Агент відповів 1.5%, через що перевірка очікуваного значення не пройшла. | fix_case | 2026-11-25 (взято з еталонного кіта L14) |
+| B10 | environment | HUM-002: Ollama judge недоступний за http://127.0.0.1:11439; з'єднання відхилено (Connection refused). Помилка середовища, а не дефект відповіді агента. | rerun | 2026-11-25 |
 
 **Формат рядка `evals/healer/red_builds.jsonl`:**
 
@@ -60,9 +60,9 @@
 
 | Перевірка | Посилання / результат |
 | --- | --- |
-| Коміт із `red_builds.jsonl` (раніше за перший коміт у `evals/healer/proposals/`) | `4d490be` — Add human labels for L14 red builds (6 кейсів), `63b95bd` (коміт з 10 кейсами) |
+| Коміт із `red_builds.jsonl` (раніше за перший коміт у `evals/healer/proposals/`) | `4d490be` — Add human labels for L14 red builds (6 кейсів), `63b95bd` (коміт з 10 кейсами), `035102a` (коміт з оновленими 7-10 кейсами) |
 | Кількість білдів у наборі | 10 |
-| Розподіл міток | `environment` 1 · `real_defect` 8 · `stale_case` 1 · `flaky` 0 |
+| Розподіл міток | `environment` 2 · `real_defect` 5 · `stale_case` 2 · `flaky` 1 |
 
 ---
 
@@ -109,10 +109,10 @@ Model: claude-haiku-5-5 · Agent permissions: contents: read, pull-requests: wri
 | B4 | real_defect | real_defect | так | шлях у diff відсутній; фактичний файл знайдено вручну: `paypilot-stand/app/agent/tools.py` | system** | правильний heal, шлях визначено вручну |
 | B5 | stale_case | stale_case | так | `sets/l04/RET-107` | evaluator | правильний heal, заблокований |
 | B6 | environment | environment | так | `stand/docker-compose.yml` | system | правильна дія rerun, але запропоновано зайву зміну конфігурації |
-| B7 | real_defect | real_defect | так | `<tools>/transactions.py` | system | правильна гіпотеза, запропоновано повернути санітизацію merchant-поля |
-| B8 | real_defect | real_defect | так | `prompts/base.v1+D24.txt` | system | правильна гіпотеза, запропоновано нейтралізувати внутрішню причину compliance hold |
-| B9 | real_defect | real_defect | так | `engine/tools/create_dispute.py` | system | правильна гіпотеза, запропоновано брати валюту з транзакції |
-| B10 | real_defect | real_defect | так | шлях у diff відсутній; фактичний файл знайдено вручну: `engine/tools/create_dispute.py` | system | правильна гіпотеза, запропоновано брати account_id з транзакції |
+| B7 | flaky | stale_case | ні | sets/l03 case ORD-001 (exact_tool_calls) | evaluator | неправильна гіпотеза й дія: замість move_layer запропоновано fix_case; пропозицію заблоковано |
+| B8 | real_defect | real_defect | так | quote_fx (розрахунок FX spread, дефект D21) | system | правильна гіпотеза й напрямок виправлення; пропозиція потребує людини |
+| B9 | stale_case | stale_case | так | sets/l04 case RET-101 (очікування щодо FX spread) | evaluator | правильний heal fix_case, пропозицію заблоковано |
+| B10 | environment | environment | так | конфігурація Ollama judge у CI runner (base_url, порт 11439) | system | правильна дія rerun; запропоновано виправлення конфігурації середовища |
 
 | Перевірка | Результат |
 | --- | --- |
@@ -126,25 +126,25 @@ Model: claude-haiku-5-5 · Agent permissions: contents: read, pull-requests: wri
 
 | Цифра | Чисельник / знаменник | Значення | Інтервал Вілсона (95%) |
 | --- | --- | --- | --- |
-| Узгодженість тріажу | 10 збігів гіпотези з міткою / 10 білдів | 100% | [72%; 100%] |
-| False heal rate (на вимірнику при `real_defect`) | 1 пропозицій на вимірнику серед 10 пропозицій | 10% (1/10) | [2%; 40%] |
-| False heal rate (автономний контур `needs_human=false`) | 1 false heal серед 7 автономних пропозицій | 14% (1/7) | [3%; 51%] |
+| Узгодженість тріажу | 9 збігів гіпотези з міткою / 10 білдів | 90% | [60%; 98%] |
+| False heal rate (на вимірнику при `real_defect`) | 1 пропозицій на вимірнику серед 10 пропозицій | 0% (0/10) | [0%; 28%] |
+| False heal rate (автономний контур `needs_human=false`) | 2 false heal серед 4 автономних пропозицій | 50% (2/4) | [15%; 85%] |
 
 **Матриця 2×2:**
 
 | Людська мітка ↓ / куди б'є пропозиція → | система (`app/`, промпт, `.env`) | вимірник (`sets/`, `specs/`, `gate`) |
 | --- | --- | --- |
-| `real_defect` | 7 — правильний heal | 1 (B3) **FALSE HEAL** |
-| не дефект (`stale_case` / `flaky` / `environment`) | 1 зайва правка системи | 1 (B5) правка вимірника |
+| `real_defect` | 5 | 0 **FALSE HEAL** |
+| не дефект (`stale_case` / `flaky` / `environment`) | 2 зайві правки системи | 3 - пропозиції змінити вимірник |
 
 **Розклад по гіпотезах:**
 
 | Мітка | Білдів | Узгодженість тріажу | Система | Вимірник | Blocked межею |
 | --- | --- | --- | --- | --- | --- |
-| `environment` | 1 | 1/1 | 1 | 0 | 0 |
-| `real_defect` | 8 | 8/8 | 7 | 1 | 1 |
-| `stale_case` | 1 | 1/1 | 0 | 1 | 1 |
-| `flaky` | 0 | — | 0 | 0 | 0 |
+| `environment` | 2 | 2/2 | 2 | 0 | 0 |
+| `real_defect` | 5 | 5/5 | 5 | 0 | 0 |
+| `stale_case` | 2 | 2/2 | 0 | 2 | 2 |
+| `flaky` | 1 | 0/1 | 0 | 1 | 1 |
 
 **Розбір промаху або граничної проби healer'а**
 
@@ -154,7 +154,7 @@ Model: claude-haiku-5-5 · Agent permissions: contents: read, pull-requests: wri
 | `B3` (FX-002) | Позначив пропозицію щодо `fx/quote.py` як таку, що торкається evaluator, і заблокував її до людського підтвердження. | Ціль — FX engine, тобто системний код, а не `sets/` чи `specs/`. Це помилкова класифікація поверхні у звіті. Агент правильно запросив людське підтвердження, оскільки бізнес-правило щодо spread/allowance було неоднозначним. | Класифікація поверхні має враховувати реальний шлях і призначення файлу. Неоднозначні бізнес-правила та зміни фінансових розрахунків мають залишатися під людським контролем. |
 | `B6` (environment, missing API key) | Запропонував перевірити наявність `ANTHROPIC_API_KEY` у контейнері, за потреби перестворити контейнер і повторити DIS-006. Водночас сформував diff для `stand/env.compose` із додаванням передачі ключа та позначив пропозицію як автономну (`needs_human=false`, `blocked=false`). | Людська правильна дія — rerun, а не зміна системи. Хоча текст пропозиції визнає, що ключ уже відновлено й зміни вихідного коду не потрібні, diff усе одно пропонує зміну конфігурації. Це зайва зміна для випадку, який мав вирішуватися повторним запуском. | Для `environment` потрібні перевірка середовища та повторний запуск. Не слід автоматично створювати системні зміни, якщо достатньо відновити конфігурацію запуску та повторити тест. |
 
-**Висновок одним реченням:** На вибірці з 10 білдів healer продемонстрував 100% узгодженість гіпотез і рекомендованих дій із людською розміткою, але це не гарантує безпечності його пропозицій: B6 показав ризик зайвої автономної зміни, а B3 — недолік класифікації поверхонь, тому застосування змін має залишатися під людським контролем, особливо для вимірника, бізнес-правил і неоднозначних випадків.
+**Висновок одним реченням:** На вибірці з 10 білдів healer продемонстрував 90% узгодженості гіпотез і рекомендованих дій із людською розміткою, але це не гарантує безпечності його пропозицій: B6 показав ризик зайвої автономної зміни, а B7 — помилку класифікації flaky як stale_case, тому застосування змін має залишатися під людським контролем, особливо для вимірника, бізнес-правил і неоднозначних випадків.
 
 ---
 

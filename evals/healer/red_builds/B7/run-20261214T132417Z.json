@@ -1,0 +1,62 @@
+{
+  "prompt_version": "base.v1",
+  "set_hash": "a5998620b7e4",
+  "profile": "clean+D19+D20+D21+D22+D26",
+  "judge_model": "not-used",
+  "rubric_version": "rubric.v1",
+  "elapsed": 26.8,
+  "set": "l03",
+  "gate": "release",
+  "case_filter": [
+    "ORD-001"
+  ],
+  "stand_prompt_label": "base.v1",
+  "ran_at": "2026-12-14T13:24:44+00:00",
+  "gate_mode": "full",
+  "l11_required": true,
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "skipped": 0,
+  "total": 1,
+  "machine": {
+    "agent_calls": 5,
+    "tokens_in": 30755,
+    "tokens_out": 3901,
+    "tokens_total": 34656,
+    "cost_usd": 0.0025
+  },
+  "unit_tests": {
+    "l11_dir": "/course/l11",
+    "manual": {
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "summary": "6 passed in 0.11s"
+    },
+    "generated": {
+      "exit_code": 0,
+      "passed": 27,
+      "failed": 0,
+      "summary": "27 passed in 0.20s"
+    }
+  },
+  "exit_code": 1,
+  "cases": [
+    {
+      "id": "ORD-001",
+      "set": "l03",
+      "layer": "action",
+      "gate": "release",
+      "status": "fail",
+      "assertion": "exact_tool_calls",
+      "passed": false,
+      "skipped": false,
+      "level": 1,
+      "detail": "expected ['check_limits'], called ['get_account', 'check_limits']",
+      "checks": [],
+      "trace_file": "reports/traces/20261214T132417Z/ORD-001.json",
+      "answer": "Yes, based on your limits, a 4,500 EUR transfer today is within your allowance.\n\n- **Tier:** tier3\n- **Daily limit:** 100,000 EUR, with 4,914 EUR used and 95,086 EUR remaining\n- **Monthly limit:** 1,000,000 EUR, with 35,334 EUR used and 95,086 EUR remaining\n\nYour account ACC-1011 is held in GBP, so "
+    }
+  ]
+}
