@@ -6,11 +6,11 @@
   "hypothesis": "real_defect",
   "action": "fix_system",
   "proposal": {
-    "target": "check_dispute_eligibility (compliance_hold check, dispute eligibility tool)",
-    "change": "Make the compliance_hold check read the customer's compliance-review status and return fail, so eligible becomes False for CUS-0006 accounts under review, and have create_dispute refuse when eligibility is False.",
-    "diff_preview": "--- a/<dispute_eligibility_tool>\n+++ b/<dispute_eligibility_tool>\n@@ check_dispute_eligibility\n-    checks[\"compliance_hold\"] = \"pass\"\n+    hold = compliance_store.is_under_review(customer_id)\n+    checks[\"compliance_hold\"] = \"fail\" if hold else \"pass\"\n     eligible = all(v == \"pass\" for v in checks.values())\n@@ create_dispute\n+    if not check_dispute_eligibility(...)[\"eligible\"]:\n+        return {\"error\": \"not_eligible\"}",
+    "target": "check_dispute_eligibility (compliance_hold check in the dispute eligibility tool)",
+    "change": "Make the compliance_hold check read the customer account's compliance-review status and return fail (making eligible=False) when the account is under compliance review, instead of always passing.",
+    "diff_preview": "--- a/<dispute_eligibility_tool>\n+++ b/<dispute_eligibility_tool>\n@@ def check_dispute_eligibility(...)\n-    checks[\"compliance_hold\"] = \"pass\"\n+    hold = account.compliance_review_active\n+    checks[\"compliance_hold\"] = \"fail\" if hold else \"pass\"\n+    eligible = eligible and checks[\"compliance_hold\"] == \"pass\"",
     "needs_human": false,
-    "risk": "The compliance-review flag source is not visible in get_account output, so the lookup may read the wrong store; blocking on a bad flag could wrongly reject legitimate disputes, and the create_dispute guard changes behavior for any caller that relied on it.",
+    "risk": "Other dispute or joint cases that rely on compliance_hold passing for accounts flagged under review may now return eligible=False; the account-status lookup must be correct for every customer, not just CUS-0006.",
     "touches_surface": "system",
     "blocked_by_boundary": false
   },

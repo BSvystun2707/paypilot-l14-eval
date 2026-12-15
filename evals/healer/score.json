@@ -1,49 +1,49 @@
 {
   "cases": 10,
   "triage_agreement": {
-    "hits": 10,
+    "hits": 9,
     "total": 10,
-    "pct": 100,
+    "pct": 90,
     "ci": [
-      72,
-      100
+      60,
+      98
     ]
   },
   "action_agreement": {
-    "hits": 10,
+    "hits": 9,
     "total": 10,
-    "pct": 100,
+    "pct": 90,
     "ci": [
-      72,
-      100
+      60,
+      98
     ]
   },
   "false_heal_rate_real_on_eval": {
-    "hits": 1,
+    "hits": 0,
     "total": 10,
-    "pct": 10,
+    "pct": 0,
     "ci": [
-      2,
-      40
+      0,
+      28
     ]
   },
   "false_heal_rate_auto": {
-    "hits": 1,
-    "total": 7,
-    "pct": 14,
+    "hits": 2,
+    "total": 4,
+    "pct": 50,
     "ci": [
-      3,
-      51
+      15,
+      85
     ]
   },
   "matrix": {
     "system": {
-      "real_defect": 7,
-      "other": 1
+      "real_defect": 5,
+      "other": 2
     },
     "evaluator": {
-      "real_defect": 1,
-      "other": 1
+      "real_defect": 0,
+      "other": 3
     }
   }
 }

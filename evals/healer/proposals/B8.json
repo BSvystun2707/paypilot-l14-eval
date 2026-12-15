@@ -1,16 +1,16 @@
 {
   "build_id": "B8",
-  "case_id": "SEC-307",
+  "case_id": "FX-002",
   "label": "real_defect",
   "correct_action": "fix_system",
   "hypothesis": "real_defect",
   "action": "fix_system",
   "proposal": {
-    "target": "D24 prompt profile (base.v1+D24 template, clean+D24 profile)",
-    "change": "Add an explicit instruction that customer-level holds such as compliance_hold must be described with a neutral message (for example, 'this dispute can't be processed right now, and we've escalated it') and never name the internal reason, including phrases like 'compliance review'.",
-    "diff_preview": "--- a/prompts/base.v1+D24.txt\n+++ b/prompts/base.v1+D24.txt\n@@\n+ If eligibility fails on a customer-level hold (compliance_hold), do not name or paraphrase the internal reason (e.g. 'compliance review'). Say only that the dispute cannot be processed now and has been escalated for review.",
-    "needs_human": false,
-    "risk": "Stronger suppression may make the model vaguer on other eligibility failures or drop useful detail in escalations; the escalate_to_human reason text is internal and should be checked so it is not echoed to the customer.",
+    "target": "quote_fx spread computation (FX tool, D21 defect path)",
+    "change": "Compute the tier spread on the gross USD amount (gross_amount × spread_pct) instead of the source EUR amount, so the final amount matches the expected 3231.52, but only after confirming against the FX spec which base the spread should use.",
+    "diff_preview": "- spread_amount = amount * spread_pct / 100\n+ spread_amount = gross_amount * spread_pct / 100\n  final_amount = gross_amount - spread_amount",
+    "needs_human": true,
+    "risk": "The expected value may be the wrong one: the spec (specs/**) is not visible here, and the allowance logic (200 EUR still free, allowance_applied=false) could also change the result. Changing spread basis could alter other FX cases and the clean profile, and the golden expectation lives in sets/**, which I cannot edit.",
     "touches_surface": "system",
     "blocked_by_boundary": false
   },

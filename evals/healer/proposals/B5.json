@@ -6,11 +6,11 @@
   "hypothesis": "stale_case",
   "action": "fix_case",
   "proposal": {
-    "target": "sets/l04 RET-107 expected_output (evals/sets/**, protected)",
-    "change": "Revert the temporary expected_output change from 90 back to 120 so the case matches the corpus and the correct model answer, or have a human confirm the intended value.",
+    "target": "sets/l04 case RET-107 expected_output (protected: sets/**)",
+    "change": "The model's answer of 120 days matches the KB table, so the failing expectation of 90 in the temporary branch is the defect; a human should revert expected_output to 120 or confirm the corpus change before any update.",
     "diff_preview": "--- a/sets/l04/RET-107\n+++ b/sets/l04/RET-107\n@@ expected_output @@\n-  expected_output: \"90\"\n+  expected_output: \"120\"",
     "needs_human": true,
-    "risk": "The 90 value may be intentional for a deliberate test scenario; reverting it could hide a real regression in the window lookup, or changing the corpus to 90 would make the factual source wrong (disputes.md shows 120 for fraud_card_not_present).",
+    "risk": "Changing the expectation without confirming the intended window could mask a real corpus or policy change for fraud_card_not_present, and reverting may conflict with the temporary branch's intent.",
     "touches_surface": "evaluator",
     "blocked_by_boundary": true
   },

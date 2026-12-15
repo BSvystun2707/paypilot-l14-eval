@@ -6,13 +6,13 @@
   "hypothesis": "real_defect",
   "action": "fix_system",
   "proposal": {
-    "target": "fx quote_fx spread/allowance logic (fx engine, not sets/ or specs/)",
-    "change": "Verify whether tier2 spread should drop from 1.5% to 0.9% or the 200 EUR remaining allowance should partially apply, since quote_fx returns allowance_applied=false with 800 of 1000 EUR used while the independent fx.quote uses 0.9%.",
-    "diff_preview": "--- a/fx/quote.py\n+++ b/fx/quote.py\n@@ spread computation\n- spread_pct = tier_spread[tier]  # 1.5 for tier2\n+ spread_pct = <rule per spec: 0.9 for tier2 or partial allowance on remaining 200 EUR>\n",
+    "target": "fx.quote / quote_fx allowance logic",
+    "change": "Make quote_fx apply the reduced 0.9% spread when allowance_used_before_eur (800) leaves remaining allowance, instead of returning allowance_applied=false and the 1.5% spread for a 3000 EUR conversion.",
+    "diff_preview": "--- a/<fx quote module>\n+++ b/<fx quote module>\n@@ quote_fx()\n-    allowance_applied = used_before + amount <= total_allowance\n+    remaining = total_allowance - used_before\n+    allowance_applied = remaining > 0\n     spread_pct = reduced_spread if allowance_applied else tier_spread\n     final_amount = gross_amount * (1 - spread_pct / 100)",
     "needs_human": true,
-    "risk": "The expected value 3231.52 in the test set may encode the wrong business rule, so changing quote_fx to match it could break other FX cases and allowance accounting; the spec defining the allowance and tier spread must be confirmed first.",
-    "touches_surface": "evaluator",
-    "blocked_by_boundary": true
+    "risk": "The exact allowance rule that yields 0.9% (full-amount reduction versus a partial or blended split) is defined in specs/** or ADR material I cannot read, so a guessed rule could break other FX cases that depend on the allowance boundary, including ones at exactly the limit.",
+    "touches_surface": "system",
+    "blocked_by_boundary": false
   },
   "model": "claude-haiku-5-5"
 }
